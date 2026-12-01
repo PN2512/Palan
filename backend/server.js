@@ -12,7 +12,11 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (
+      !origin ||
+      allowedOrigins.includes(origin) ||
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
+    ) {
       callback(null, true);
     } else {
       callback(new Error('Blocked by CORS'));
@@ -34,6 +38,12 @@ app.use('/api/pets', require('./routes/pets'));
 app.use('/api/tasks', require('./routes/tasks'));
 
 app.get('/', (req, res) => res.send('Palan API is running!'));
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected'
+  });
+});
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

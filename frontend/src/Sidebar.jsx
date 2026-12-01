@@ -8,6 +8,11 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
     const location = useLocation();
     const currentPath = location.pathname;
 
+    const goTo = (path) => {
+        setIsSidebarOpen(false);
+        navigate(path);
+    };
+
     const handleLogout = () => {
         localStorage.removeItem('authToken');
         localStorage.removeItem('userName');
@@ -42,16 +47,16 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
                     </span>
                 </div>
                 <nav className='nav-links'>
-                    <div className={`nav-item ${currentPath === '/dashboard' ? 'active' : ''}`} onClick={() => navigate('/dashboard')} style={{ cursor: 'pointer' }}>
+                    <div className={`nav-item ${currentPath === '/dashboard' ? 'active' : ''}`} onClick={() => goTo('/dashboard')} style={{ cursor: 'pointer' }}>
                         🐾 Overview
                     </div>
-                    <div className={`nav-item ${currentPath === '/my-pets' ? 'active' : ''}`} onClick={() => navigate('/my-pets')} style={{ cursor: 'pointer' }}>
+                    <div className={`nav-item ${currentPath === '/my-pets' ? 'active' : ''}`} onClick={() => goTo('/my-pets')} style={{ cursor: 'pointer' }}>
                         📝 My Pets
                     </div>
-                    <div className={`nav-item ${currentPath === '/feeding-schedule' ? 'active' : ''}`} onClick={() => navigate('/feeding-schedule')} style={{ cursor: 'pointer' }}>
+                    <div className={`nav-item ${currentPath === '/feeding-schedule' ? 'active' : ''}`} onClick={() => goTo('/feeding-schedule')} style={{ cursor: 'pointer' }}>
                         🍖 Feeding Schedule
                     </div>
-                    <div className={`nav-item ${currentPath === '/husbandry-tasks' ? 'active' : ''}`} onClick={() => navigate('/husbandry-tasks')} style={{ cursor: 'pointer' }}>
+                    <div className={`nav-item ${currentPath === '/husbandry-tasks' ? 'active' : ''}`} onClick={() => goTo('/husbandry-tasks')} style={{ cursor: 'pointer' }}>
                         🛁 Husbandry Tasks
                     </div>
                 </nav>

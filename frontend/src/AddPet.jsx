@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import API from './api';
 import Sidebar from './Sidebar';
 import './Dashboard.css';
+import './AddPet.css';
 
 const AddPet = () => {
     const navigate = useNavigate();

@@ -10,11 +10,13 @@ const Signup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const googleInitialized = useRef(false);
 
   useEffect(() => {
-    if (window.google && !googleInitialized.current) {
+    const initGoogle = () => {
+      if (!window.google?.accounts?.id || googleInitialized.current) return false;
       googleInitialized.current = true;
 
       window.google.accounts.id.initialize({
@@ -25,7 +27,7 @@ const Signup = () => {
 
       const btnContainer = document.getElementById("google-signup-btn");
       if (btnContainer) {
-        btnContainer.innerHTML = ""; // Clear existing instance
+        btnContainer.innerHTML = "";
         window.google.accounts.id.renderButton(btnContainer, {
           theme: "outline",
           size: "large",
@@ -33,6 +35,14 @@ const Signup = () => {
           text: "continue_with",
         });
       }
+      return true;
+    };
+
+    if (!initGoogle()) {
+      const interval = setInterval(() => {
+        if (initGoogle()) clearInterval(interval);
+      }, 250);
+      return () => clearInterval(interval);
     }
   }, []);
 
@@ -56,8 +66,10 @@ const Signup = () => {
 
  const handleSignup = async (e) => {
     e.preventDefault();
+    setError("");
+    setIsSubmitting(true);
     try {
-      // Use API client which points to your Render backend via VITE_API_URL
+      // Use API client which points to your backend via VITE_API_URL
       const response = await API.post("/api/auth/signup", { name: fullName, email, password });
       const data = response.data; // Axios data payload
 
@@ -70,6 +82,8 @@ const Signup = () => {
       navigate("/dashboard");
     } catch (error) {
       setError(error.response?.data?.message || "Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -161,8 +175,8 @@ const Signup = () => {
             required
             className="palan-input"
           />
-          <button type="submit" className="palan-btn-login">
-            Sign Up
+          <button type="submit" className="palan-btn-login" disabled={isSubmitting}>
+            {isSubmitting ? "Creating Account..." : "Sign Up"}
           </button>
         </form>
 

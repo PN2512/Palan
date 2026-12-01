@@ -39,7 +39,7 @@ const MyPets = () => {
         <div className="dashboard-container">
             <Sidebar isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} />
             <main className="main-content" style={{ padding: '40px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', marginBottom: '30px' }}>
                     <div>
                         <h1>My Pets 🐾</h1>
                         <p>Manage all your registered pet profiles in one place.</p>
