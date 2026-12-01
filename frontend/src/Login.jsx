@@ -4,7 +4,7 @@ import API from './api';
 import myLogo from './assets/logo.png';
 import './Login.css';
 
-const GOOGLE_CLIENT_ID = "277186421866-i1u9eivhk8tv7pfe5j4m55j8vu5q9mve.apps.googleusercontent.com";
+const GOOGLE_CLIENT_ID = "277186421866-i33ic2jh6e2se2nvn68crsudskl6d0ln.apps.googleusercontent.com";
 
 const Login = () => {
     const navigate = useNavigate();
