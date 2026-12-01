@@ -15,7 +15,8 @@ app.use(cors({
     if (
       !origin ||
       allowedOrigins.includes(origin) ||
-      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin) ||
+      /^https:\/\/[a-z0-9-]+\.up\.railway\.app$/i.test(origin)
     ) {
       callback(null, true);
     } else {
