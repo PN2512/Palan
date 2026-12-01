@@ -1,4 +1,11 @@
 {
+  "name": "palan",
+  "private": true,
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend start",
+    "build": "npm --prefix frontend run build"
+  },
   "dependencies": {
     "lucide-react": "^1.33.0"
   }

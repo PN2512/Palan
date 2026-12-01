@@ -4,6 +4,7 @@ import API from './api';
 import Sidebar from './Sidebar';
 import './Dashboard.css';
 import './AddPet.css';
+import './MyPets.css';
 
 const AddPet = () => {
     const navigate = useNavigate();

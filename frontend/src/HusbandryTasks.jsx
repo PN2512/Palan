@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import API from './api';
 import './Dashboard.css';
+import './AddPet.css';
+import './MyPets.css';
 
 const HusbandryTasks = () => {
     const navigate = useNavigate();
@@ -92,7 +94,7 @@ const HusbandryTasks = () => {
                             {tasks.length === 0 ? <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '14px' }}>No husbandry tasks logged.</p> : tasks.map((task) => (
                                 <div key={task._id} style={{ background: "rgba(255,255,255,0.05)", padding: '15px', borderRadius: '12px', borderLeft: '4px solid #4ca1af', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <div>
-                                        <h4 style={{ margin: '0' }}>{task.petName || 'General Care'} <span style={{ fontSize: '12px', color: '#7be0f3', background: 'rgba(255,255,255,0.1)', padding: '2px 8px', borderRadius: '4px', marginLeft: '10px' }}>Time: {task.time}</span></h4>
+                                        <h4 style={{ margin: '0' }}>{task.petName || task.petId || 'General Care'} <span style={{ fontSize: '12px', color: '#7be0f3', background: 'rgba(255,255,255,0.1)', padding: '2px 8px', borderRadius: '4px', marginLeft: '10px' }}>Time: {task.time}</span></h4>
                                         <p style={{ margin: '8px 0 0 0', fontSize: '14px', color: 'rgba(255,255,255,0.9)' }}>{task.title}</p>
                                     </div>
                                     <button onClick={() => handleDeleteTask(task._id)} style={{ background: 'rgba(76,161,175,0.2)', border: '1px solid #4ca1af', color: "#7be0f3", padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>Done</button>

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import API from './api';
 import './Dashboard.css';
+import './AddPet.css';
+import './MyPets.css';
 
 const Feeding = () => {
     const navigate = useNavigate();
