@@ -1,12 +1,30 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import myLogo from './assets/logo.png';
+import NotificationCenter from './NotificationCenter';
 import './Dashboard.css';
 
 const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const currentPath = location.pathname;
+    const [installPrompt, setInstallPrompt] = useState(null);
+
+    useEffect(() => {
+        const handler = (e) => {
+            e.preventDefault();
+            setInstallPrompt(e);
+        };
+        window.addEventListener('beforeinstallprompt', handler);
+        return () => window.removeEventListener('beforeinstallprompt', handler);
+    }, []);
+
+    const handleInstallApp = async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        setInstallPrompt(null);
+    };
 
     const goTo = (path) => {
         setIsSidebarOpen(false);
@@ -31,6 +49,10 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
             <button className='mobile-toggle-btn' onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
                 {isSidebarOpen ? '✕' : '☰'}
             </button>
+
+            <div style={{ position: 'fixed', top: '18px', right: '20px', zIndex: 1150 }}>
+                <NotificationCenter />
+            </div>
 
             <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className='sidebar-logo' style={{ display: 'flex', alignItems: 'center', paddingLeft: '10px', marginTop: '60px' }}>
@@ -62,6 +84,11 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
                     <div className={`nav-item ${currentPath === '/profile' ? 'active' : ''}`} onClick={() => goTo('/profile')} style={{ cursor: 'pointer' }}>
                         👤 Profile
                     </div>
+                    {installPrompt && (
+                        <div className='nav-item' onClick={handleInstallApp} style={{ cursor: 'pointer', background: 'rgba(99, 102, 241, 0.25)', color: '#e0e7ff' }}>
+                            📲 Install App
+                        </div>
+                    )}
                 </nav>
                 <div className='nav-item logout-btn' onClick={handleLogout}>
                     <span>🚪</span><span style={{ marginLeft: '10px' }}>Log Out</span>

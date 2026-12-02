@@ -14,6 +14,10 @@ const petSchema = new mongoose.Schema({
         type:String,
         trim:true
     },
+    photo:{
+        type:String,
+        default:''
+    },
     ownerId:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'User',

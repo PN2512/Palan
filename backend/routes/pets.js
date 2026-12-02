@@ -7,12 +7,13 @@ const auth = require('../middleware/auth');
 // POST /api/pets - Add a new pet
 router.post('/', auth, async (req, res) => {
     try {
-        const { name, species, age } = req.body;
+        const { name, species, age, photo } = req.body;
 
         const newPet = new Pet({
             name: name,
             species: species,
             age: age,
+            photo: photo || '',
             ownerId: req.user.userId // Linked via the JWT token payload
         });
 

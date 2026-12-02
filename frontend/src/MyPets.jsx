@@ -59,6 +59,9 @@ const MyPets = () => {
                         {pets.map(pet => (
                             <div key={pet._id} className="dash-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                                 <div>
+                                    {pet.photo && (
+                                        <img src={pet.photo} alt={pet.name} style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '12px', marginBottom: '14px' }} />
+                                    )}
                                     <h3 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                         {pet.name}
                                         <span style={{ fontSize: '12px', background: 'rgba(255,255,255,0.15)', padding: '4px 8px', borderRadius: '6px' }}>{pet.species}</span>

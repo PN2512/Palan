@@ -13,6 +13,12 @@ const Dashboard = () => {
     const [loading, setLoading] = useState(true);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [showProfileMenu, setShowProfileMenu] = useState(false);
+    const [notifPermission, setNotifPermission] = useState(
+        typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
+    );
+    const [bannerDismissed, setBannerDismissed] = useState(
+        () => localStorage.getItem('palan_perm_banner_dismissed') === '1'
+    );
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -60,13 +66,19 @@ const Dashboard = () => {
         navigate('/login');
     };
 
+    const handleEnableNotifications = async () => {
+        if (!('Notification' in window)) return;
+        const result = await Notification.requestPermission();
+        setNotifPermission(result);
+    };
+
     const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
 
     return (
         <div className="dashboard-container">
             <Sidebar isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} />
 
-            <div style={{ position: 'fixed', top: '20px', right: '30px', zIndex: 1100 }}>
+            <div style={{ position: 'fixed', top: '18px', right: '76px', zIndex: 1100 }}>
                 <div onClick={() => setShowProfileMenu(!showProfileMenu)} style={{
                     display: 'flex', alignItems: 'center', gap: '10px',
                     background: 'rgba(255, 255, 255, 0.1)', backdropFilter: 'blur(10px)',
@@ -108,6 +120,41 @@ const Dashboard = () => {
                     <p>Here is what is happening with your pet today.</p>
                 </header>
 
+                {notifPermission === 'default' && !bannerDismissed && (
+                    <div style={{
+                        background: 'rgba(99, 102, 241, 0.2)',
+                        border: '1px solid rgba(129, 140, 248, 0.45)',
+                        borderRadius: '14px',
+                        padding: '14px 18px',
+                        marginBottom: '24px',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '12px'
+                    }}>
+                        <div>
+                            <strong style={{ fontSize: '14px' }}>🔔 Enable Pet Care Reminders & Device Access</strong>
+                            <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.8)' }}>
+                                Allow notifications for feeding & task alarms, or manage Camera & Gallery access in Profile.
+                            </p>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                            <button type="button" onClick={handleEnableNotifications} style={{
+                                background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px',
+                                padding: '8px 14px', fontSize: '13px', fontWeight: '600', cursor: 'pointer'
+                            }}>Allow Notifications</button>
+                            <button type="button" onClick={() => navigate('/profile')} style={{
+                                background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)',
+                                borderRadius: '8px', padding: '8px 12px', fontSize: '13px', cursor: 'pointer'
+                            }}>Permissions</button>
+                            <button type="button" onClick={() => { setBannerDismissed(true); localStorage.setItem('palan_perm_banner_dismissed', '1'); }} style={{
+                                background: 'none', border: 'none', color: '#cbd5e1', cursor: 'pointer', fontSize: '16px'
+                            }}>✕</button>
+                        </div>
+                    </div>
+                )}
+
                 <div className='dashboard-grid'>
                     <div className='dash-card'>
                         <h3>My Pets</h3>
@@ -115,10 +162,15 @@ const Dashboard = () => {
                             {loading ? <p>Loading your pets...</p> : pets.length === 0 ? <p>No pets added yet.</p> : (
                                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                     {pets.map(pet => (
-                                        <li key={pet._id} style={{ background: 'rgba(255,255,255,0.05)', padding: '12px', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                            <div>
-                                                <strong>{pet.name}</strong>
-                                                <span style={{ display: 'block', fontSize: '12px', color: '#cbd5e1' }}>{pet.species}</span>
+                                        <li key={pet._id} style={{ background: 'rgba(255,255,255,0.05)', padding: '12px', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                {pet.photo && (
+                                                    <img src={pet.photo} alt={pet.name} style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover' }} />
+                                                )}
+                                                <div>
+                                                    <strong>{pet.name}</strong>
+                                                    <span style={{ display: 'block', fontSize: '12px', color: '#cbd5e1' }}>{pet.species}</span>
+                                                </div>
                                             </div>
                                         </li>
                                     ))}
