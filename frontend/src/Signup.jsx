@@ -21,7 +21,7 @@ const Signup = () => {
 
       window.google.accounts.id.initialize({
         client_id:
-          "277186421866-i33ic2jh6e2se2nvn68crsudskl6d0ln.apps.googleusercontent.com",
+          "277186421866-vb7lp7c573v21fm034diei1750vdjlob.apps.googleusercontent.com",
         callback: handleGoogleResponse,
       });
 
