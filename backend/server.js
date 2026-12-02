@@ -37,6 +37,8 @@ mongoose.connect(process.env.MONGO_URI)
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/pets', require('./routes/pets'));
 app.use('/api/tasks', require('./routes/tasks'));
+app.use('/api/users', require('./routes/users'));
+app.use('/api/feedings', require('./routes/feedings'));
 
 app.get('/', (req, res) => res.send('Palan API is running!'));
 app.get('/api/health', (req, res) => {

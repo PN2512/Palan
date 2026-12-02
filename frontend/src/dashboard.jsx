@@ -26,13 +26,16 @@ const Dashboard = () => {
             if (savedSchedules) setSchedules(JSON.parse(savedSchedules));
 
             try {
-                const [petRes, taskRes] = await Promise.all([
+                const [petRes, taskRes, feedingRes] = await Promise.all([
                     API.get('/api/pets'),
-                    API.get('/api/tasks')
+                    API.get('/api/tasks'),
+                    API.get('/api/feedings')
                 ]);
                 setPets(petRes.data);
                 setTasks(taskRes.data);
+                setSchedules(feedingRes.data);
                 localStorage.setItem('palan_pets', JSON.stringify(petRes.data));
+                localStorage.setItem('palan_schedules', JSON.stringify(feedingRes.data));
             } catch (error) {
                 console.error("Error connecting to server:", error);
             } finally {
@@ -87,6 +90,10 @@ const Dashboard = () => {
                         boxShadow: '0 10px 25px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', gap: '10px'
                     }}>
                         <p style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', color: '#fff' }}>{user?.name}</p>
+                        <button onClick={() => { setShowProfileMenu(false); navigate('/profile'); }} style={{
+                            background: 'rgba(255, 255, 255, 0.1)', color: '#fff', border: 'none',
+                            padding: '8px', borderRadius: '6px', fontWeight: '500', cursor: 'pointer', fontSize: '13px', textAlign: 'left'
+                        }}>👤 Profile Settings</button>
                         <button onClick={handleLogout} style={{
                             background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', border: 'none',
                             padding: '8px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px'
@@ -129,7 +136,7 @@ const Dashboard = () => {
                             {schedules.length === 0 ? <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '14px' }}>No feeding schedules added yet.</p> : (
                                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                     {schedules.slice(0, 3).map((meal) => (
-                                        <li key={meal.id} style={{ background: 'rgba(255,255,255,0.05)', padding: '12px', borderRadius: '8px', borderLeft: '4px solid #6366f1' }}>
+                                        <li key={meal._id || meal.id} style={{ background: 'rgba(255,255,255,0.05)', padding: '12px', borderRadius: '8px', borderLeft: '4px solid #6366f1' }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                                 <strong>{meal.petName}</strong>
                                                 <span style={{ color: '#818cf8', fontWeight: 'bold' }}>{meal.time}</span>

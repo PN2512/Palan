@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import API from './api';
 import './Dashboard.css';
+import './AddPet.css';
+import './MyPets.css';
 
 const UserProfile = () => {
     const navigate = useNavigate();
@@ -28,7 +30,10 @@ const UserProfile = () => {
     const handleUpdateProfile = async (e) => {
         e.preventDefault();
         try {
-            await API.put('/api/users/profile', { name: user.name });
+            const response = await API.put('/api/users/profile', { name: user.name });
+            if (response.data?.name) {
+                localStorage.setItem('userName', response.data.name);
+            }
             setMessage('Profile updated successfully!');
             setTimeout(() => setMessage(''), 3000);
         } catch (error) {

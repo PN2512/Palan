@@ -59,6 +59,9 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
                     <div className={`nav-item ${currentPath === '/husbandry-tasks' ? 'active' : ''}`} onClick={() => goTo('/husbandry-tasks')} style={{ cursor: 'pointer' }}>
                         🛁 Husbandry Tasks
                     </div>
+                    <div className={`nav-item ${currentPath === '/profile' ? 'active' : ''}`} onClick={() => goTo('/profile')} style={{ cursor: 'pointer' }}>
+                        👤 Profile
+                    </div>
                 </nav>
                 <div className='nav-item logout-btn' onClick={handleLogout}>
                     <span>🚪</span><span style={{ marginLeft: '10px' }}>Log Out</span>

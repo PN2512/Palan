@@ -16,42 +16,52 @@ const Feeding = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
-        const savedSchedules = localStorage.getItem('palan_schedules');
-        if (savedSchedules) setSchedules(JSON.parse(savedSchedules));
-
-        const fetchPets = async () => {
+        const fetchData = async () => {
             try {
-                const response = await API.get('/api/pets');
-                setPets(response.data);
-                if (response.data.length > 0) setSelectedPet(response.data[0].name);
+                const [petRes, feedingRes] = await Promise.all([
+                    API.get('/api/pets'),
+                    API.get('/api/feedings')
+                ]);
+                setPets(petRes.data);
+                setSchedules(feedingRes.data);
+                localStorage.setItem('palan_schedules', JSON.stringify(feedingRes.data));
+                if (petRes.data.length > 0) setSelectedPet(petRes.data[0].name);
             } catch (error) {
-                console.error('Error fetching pets:', error);
+                console.error('Error fetching feeding data:', error);
             }
         };
-        fetchPets();
+        fetchData();
     }, []);
 
-    const handleDeleteSchedule = (id) => {
-        const updatedSchedules = schedules.filter(meal => meal.id !== id);
-        setSchedules(updatedSchedules);
-        localStorage.setItem('palan_schedules', JSON.stringify(updatedSchedules));
+    const handleDeleteSchedule = async (id) => {
+        try {
+            await API.delete(`/api/feedings/${id}`);
+            const updatedSchedules = schedules.filter(meal => (meal._id || meal.id) !== id);
+            setSchedules(updatedSchedules);
+            localStorage.setItem('palan_schedules', JSON.stringify(updatedSchedules));
+        } catch (error) {
+            console.error('Error deleting feeding schedule:', error);
+        }
     };
 
-    const handleAddSchedule = (e) => {
+    const handleAddSchedule = async (e) => {
         e.preventDefault();
         if (!time || !food) return;
-        const newMeal = {
-            id: Date.now().toString(),
-            petName: selectedPet || (pets[0] ? pets[0].name : 'Pet'),
-            time,
-            food,
-            portion: 'Standard portion'
-        };
-        const updatedSchedules = [newMeal, ...schedules];
-        setSchedules(updatedSchedules);
-        localStorage.setItem('palan_schedules', JSON.stringify(updatedSchedules));
-        setTime('');
-        setFood('');
+        try {
+            const response = await API.post('/api/feedings', {
+                petName: selectedPet || (pets[0] ? pets[0].name : 'Pet'),
+                time,
+                food,
+                portion: 'Standard portion'
+            });
+            const updatedSchedules = [response.data, ...schedules];
+            setSchedules(updatedSchedules);
+            localStorage.setItem('palan_schedules', JSON.stringify(updatedSchedules));
+            setTime('');
+            setFood('');
+        } catch (error) {
+            console.error('Error creating feeding schedule:', error);
+        }
     };
 
     return (
@@ -86,15 +96,18 @@ const Feeding = () => {
                     <div className="dash-card">
                         <h3>Upcoming Feedings</h3>
                         <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                            {schedules.length === 0 ? <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '14px' }}>No schedules added yet.</p> : schedules.map((meal) => (
-                                <div key={meal.id} style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '12px', borderLeft: '4px solid #6366f1', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            {schedules.length === 0 ? <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '14px' }}>No schedules added yet.</p> : schedules.map((meal) => {
+                                const mealId = meal._id || meal.id;
+                                return (
+                                <div key={mealId} style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '12px', borderLeft: '4px solid #6366f1', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <div>
                                         <h4 style={{ margin: '0' }}>{meal.petName} <span style={{ fontWeight: 'bold', color: '#818cf8', marginLeft: '10px' }}>{meal.time}</span></h4>
                                         <p style={{ margin: '8px 0 0 0', fontSize: '14px', color: 'rgba(255,255,255,0.7)' }}>{meal.food}</p>
                                     </div>
-                                    <button onClick={() => handleDeleteSchedule(meal.id)} style={{ background: 'rgba(239, 68, 68, 0.2)', border: '1px solid #ef4444', color: '#f87171', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>✔️ Complete</button>
+                                    <button onClick={() => handleDeleteSchedule(mealId)} style={{ background: 'rgba(239, 68, 68, 0.2)', border: '1px solid #ef4444', color: '#f87171', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>✔️ Complete</button>
                                 </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
